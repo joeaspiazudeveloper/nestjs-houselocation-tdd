@@ -34,5 +34,14 @@ export class PropertiesService {
         Object.assign(property, updatePropertyDto);
         return this.propertiesRepository.save(property);
     }
+
+    async remove(id: number): Promise<Property> {
+        const propertyToRemove = await this.propertiesRepository.findOne({ where: { id } });
+        if (!propertyToRemove) {
+            throw new NotFoundException(`Property with ID ${id} not found.`);
+        }
+        await this.propertiesRepository.remove(propertyToRemove);
+        return propertyToRemove;
+    }
     
 }

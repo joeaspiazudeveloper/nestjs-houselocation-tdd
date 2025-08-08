@@ -5,6 +5,7 @@ import { Property } from '../entities/property.entity';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { CreatePropertyDto } from '../dto/create-property.dto';
 import { UpdatePropertyDto } from '../dto/update-property.dto';
+import { NotFoundException } from '@nestjs/common';
 
 describe('PropertiesService', () => {
   let service: PropertiesService;
@@ -33,6 +34,9 @@ describe('PropertiesService', () => {
         .mockImplementation((property) =>
           Promise.resolve({ id: 1, ...property }),
         ),
+      remove: jest.fn().mockImplementation((property) =>
+        Promise.resolve(property),
+      ),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -97,6 +101,42 @@ describe('PropertiesService', () => {
 
       const result = await service.update(1, updatePropertyDto);
       expect(result.name).toEqual(updatePropertyDto.name);
+    });
+  });
+
+  // remove
+  describe('remove', () => {
+    it('should remove a property', async () => {
+      const mockProperty = {
+        id: 1,
+        name: 'Test Property',
+        description: 'Test Description',
+        location: 'Test Location',
+        imageUrl: 'http://example.com/image.jpg',
+        unitsAvailable: 5,
+        hasWifi: true,
+        hasLaundry: false,
+      };
+
+      // Mockeamos la búsqueda de la propiedad
+      jest.spyOn(repository, 'findOne').mockResolvedValue(mockProperty);
+      // Mockeamos la eliminación
+      jest.spyOn(repository, 'remove').mockResolvedValue(mockProperty);
+
+      const result = await service.remove(1);
+
+      expect(result).toEqual(mockProperty);
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 1 } });
+      expect(repository.remove).toHaveBeenCalledWith(mockProperty);
+    });
+
+    it('should throw NotFoundException if property does not exist', async () => {
+      // Mockeamos que la propiedad no se encuentra
+      jest.spyOn(repository, 'findOne').mockResolvedValue(null);
+
+      await expect(service.remove(999)).rejects.toThrow(NotFoundException);
+      expect(repository.findOne).toHaveBeenCalledWith({ where: { id: 999 } });
+      expect(repository.remove).not.toHaveBeenCalled();
     });
   });
 

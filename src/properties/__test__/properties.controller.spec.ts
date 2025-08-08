@@ -18,6 +18,9 @@ describe('PropertiesController', () => {
       update: jest.fn().mockImplementation((id: number, updatePropertyDto: UpdatePropertyDto) =>
         Promise.resolve({ id, ...updatePropertyDto }),
       ),
+      remove: jest.fn().mockImplementation((id: number) =>
+        Promise.resolve({ id }),
+      ),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -80,6 +83,30 @@ describe('PropertiesController', () => {
       expect(result.name).toEqual(updatePropertyDto.name);
       expect(service.update).toHaveBeenCalledWith(1, updatePropertyDto);
     });
+  });
+
+  // remove
+  describe('remove', () => {
+      it('should remove a property', async () => {
+          const mockProperty = {
+              id: 1,
+              name: 'Test Property',
+              description: 'Test Description',
+              location: 'Test Location',
+              imageUrl: 'http://example.com/image.jpg',
+              unitsAvailable: 5,
+              hasWifi: true,
+              hasLaundry: false,
+          };
+
+          // Mockeamos la función remove del servicio
+          (service.remove as jest.Mock).mockResolvedValue(mockProperty);
+
+          const result = await controller.remove(1);
+
+          expect(result).toEqual(mockProperty);
+          expect(service.remove).toHaveBeenCalledWith(1);
+      });
   });
 
 

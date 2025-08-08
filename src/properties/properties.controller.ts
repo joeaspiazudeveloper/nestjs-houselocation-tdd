@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
 import { PropertiesService } from './properties.service';
 import { Property } from './entities/property.entity';
 import { CreatePropertyDto } from './dto/create-property.dto';
@@ -29,5 +29,10 @@ export class PropertiesController {
     @Body() updatePropertyDto: UpdatePropertyDto,
   ): Promise<Property> {
     return this.propertiesService.update(id, updatePropertyDto);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id') id: number): Promise<Property> {
+    return this.propertiesService.remove(id);
   }
 }
